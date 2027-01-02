@@ -99,6 +99,18 @@ jobs:
             echo "This source revision has no Henari Guide."
           fi
 
+      # Older source revisions do not have the Townsville Weather app, so a rollback still deploys.
+      - name: Build Townsville Weather
+        working-directory: source/wildlife
+        env:
+          VITE_BASE: /${{ github.event.repository.name }}/townsville-weather/
+        run: |
+          if [ -f apps/townsville-weather/vite.config.ts ]; then
+            npm run build:weather
+          else
+            echo "This source revision has no Townsville Weather app."
+          fi
+
       - name: Test and build the profile builder
         working-directory: source/profile
         env:
@@ -119,6 +131,7 @@ jobs:
           MY_WEEK_DIST: source/wildlife/apps/my-week/dist
           CROSSWORD_DIST: source/wildlife/apps/crossword/dist
           EXPLORE_DIST: source/wildlife/apps/explore-nq/dist
+          WEATHER_DIST: source/wildlife/apps/townsville-weather/dist
           GUIDE_DIST: source/wildlife/apps/guide/dist
           GUIDE_SNIPPET: source/wildlife/deploy/squarespace-guide-staging.html
           GUIDE_RELEASES: source/wildlife/apps/guide/releases.json

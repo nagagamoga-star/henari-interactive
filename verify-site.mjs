@@ -203,6 +203,22 @@ export async function verifySite(siteDir, repoName, guide = {}) {
     if (email) errors.push(`${name} contains an email address (${email[0]})`);
   }
 
+
+  if (files.some((file) => rel(file).startsWith('townsville-weather/'))) {
+    const name = 'townsville-weather/index.html';
+    if (!files.some((file) => rel(file) === name)) errors.push(`missing ${name}`);
+    else {
+      const html = await readFile(join(siteDir, name), 'utf8');
+      const prefix = `/${repoName}/townsville-weather/`;
+      const assets = [...html.matchAll(/\b(?:src|href)="([^"]+)"/g)].map((match) => match[1]).filter((ref) => /\.(?:js|css)(?:\?|$)/.test(ref));
+      if (assets.length === 0) errors.push(`${name} has no JS or CSS reference`);
+      for (const ref of assets) if (!ref.startsWith(prefix)) errors.push(`${name} asset is outside ${prefix}: ${ref}`);
+    }
+    for (const required of ['geodata/meta.json', 'geodata/townsville-elev.bin', 'geodata/townsville-sat-mobile.webp', 'geodata/townsville-sat-desktop.webp']) {
+      if (!files.some((file) => rel(file) === 'townsville-weather/' + required)) errors.push(`missing townsville-weather/${required}`);
+    }
+  }
+
   const wildlifeFonts = files.some((file) => rel(file).startsWith('wildlife-memory/') && /\.woff2?$/.test(file));
   if (!wildlifeFonts) errors.push('wildlife-memory is missing self-hosted font files');
 

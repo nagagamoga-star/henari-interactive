@@ -13,6 +13,7 @@ const weekDist = process.env.MY_WEEK_DIST;
 const crosswordDist = process.env.CROSSWORD_DIST;
 const exploreDist = process.env.EXPLORE_DIST;
 const repoName = process.env.PAGES_REPOSITORY_NAME ?? 'henari-interactive';
+const weatherDist = process.env.WEATHER_DIST;
 const guideDist = process.env.GUIDE_DIST;
 const guideSnippet = process.env.GUIDE_SNIPPET;
 const guideReleases = process.env.GUIDE_RELEASES;
@@ -41,6 +42,10 @@ await cp(weekDist, join(siteDir, 'my-week'), { recursive: true });
 await copyMyWeekDirect(siteDir, await myWeekDirectDir(weekDist));
 await cp(crosswordDist, join(siteDir, 'crossword'), { recursive: true });
 await cp(exploreDist, join(siteDir, 'explore-nq'), { recursive: true });
+if (weatherDist && await pathExists(weatherDist)) {
+  await mkdir(join(siteDir, 'townsville-weather'), { recursive: true });
+  await cp(weatherDist, join(siteDir, 'townsville-weather'), { recursive: true });
+}
 await copyGuide(siteDir);
 await writeFile(join(siteDir, '.nojekyll'), '');
 await writeFile(
